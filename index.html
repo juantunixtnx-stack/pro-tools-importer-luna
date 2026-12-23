@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pro Tools Importer</title>
+  <style>
+    :root { color-scheme: dark; --accent: #F7C449; --line: #333; --dim: #9a9a9a; --bad: #ff8f7a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #171717; color: #e2e2e2; font: 13px/1.45 -apple-system, "Segoe UI", Helvetica, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+    button, select { font: inherit; color: inherit; background: #2b2b2b; border: 1px solid #484848; border-radius: 6px; padding: 6px 12px; }
+    button { cursor: pointer; } button:hover:not(:disabled) { background: #363636; } button:disabled { opacity: .45; cursor: default; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; } button.primary:hover:not(:disabled) { background: #ffd368; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    header { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #1f1f1f; }
+    header select { flex: 1; min-width: 0; } #status { color: var(--dim); }
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 290px; }
+    #left { overflow: auto; padding: 12px 16px; } #right { overflow: auto; padding: 14px 16px; border-left: 1px solid var(--line); background: #1b1b1b; }
+    #empty { margin: 18vh auto 0; max-width: 380px; text-align: center; color: var(--dim); } #empty b { display: block; color: #e2e2e2; font-size: 16px; margin-bottom: 6px; }
+    #summary { margin-bottom: 10px; } #summary b { font-size: 15px; } #summary div { color: var(--dim); }
+    table { width: 100%; border-collapse: collapse; } th { text-align: left; color: var(--dim); font-weight: 500; position: sticky; top: -12px; background: #171717; }
+    th, td { padding: 4px 8px 4px 0; border-bottom: 1px solid #262626; vertical-align: top; } td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td .no { color: var(--dim); text-decoration: line-through; }
+    fieldset { border: 0; padding: 0; margin: 0 0 16px; } legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+    label { display: flex; gap: 8px; padding: 3px 0; align-items: baseline; } input { accent-color: var(--accent); } .hint { color: var(--dim); margin: 2px 0 0 22px; }
+    .note { border-left: 2px solid var(--accent); padding: 2px 0 2px 9px; margin: 8px 0; color: #cfcfcf; overflow-wrap: anywhere; } .note.bad { border-color: var(--bad); }
+    footer { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); background: #1f1f1f; }
+    #progress { flex: 1; min-width: 0; } #progressText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #bar { height: 4px; background: #333; border-radius: 2px; margin-top: 5px; overflow: hidden; } #bar i { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+    main:has(#right[hidden]) { grid-template-columns: 1fr; }
+    #credit { margin-left: auto; color: var(--dim); white-space: nowrap; } #credit b { color: var(--accent); font-weight: 600; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { main { grid-template-columns: 1fr; overflow: auto; } #right { border-left: 0; border-top: 1px solid var(--line); } #left, #right { overflow: visible; } }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="choose">Elegir carpeta…</button>
+    <select id="sessions" aria-label="Sesión de Pro Tools" hidden></select>
+    <span id="status" role="status">Conectando con LUNA…</span>
+    <span id="credit">Creado por <b>JUAN TUNIX</b></span>
+  </header>
+  <main>
+    <section id="left">
+      <div id="empty"><b>Abre una sesión de Pro Tools</b>Elige la carpeta de la sesión, la que contiene el archivo .ptx y “Audio Files”. También puedes arrastrarla aquí.</div>
+      <div id="preview" hidden><div id="summary"></div><table><thead><tr><th>Pista</th><th>Tipo</th><th>Clips</th><th>Nivel</th><th>Plugins</th></tr></thead><tbody id="tracks"></tbody></table></div>
+    </section>
+    <aside id="right" hidden>
+      <fieldset><legend>Plugins</legend>
+        <label><input type="radio" name="plugins" value="no" checked> Sin plugins</label>
+        <label><input type="radio" name="plugins" value="yes"> Con plugins</label>
+        <div class="hint" id="pluginHint"></div>
+      </fieldset>
+      <fieldset><legend>Importar también</legend>
+        <label><input type="checkbox" id="mix" checked> Volumen, paneo, buses y envíos</label>
+        <label><input type="checkbox" id="fades" checked> Fades</label>
+        <label id="foldersRow"><input type="checkbox" id="folders" checked> Carpetas</label>
+      </fieldset>
+      <fieldset><legend>Destino</legend>
+        <label><input type="radio" name="target" value="new" checked> Sesión nueva</label>
+        <label><input type="radio" name="target" value="open"> Sesión abierta</label>
+        <div class="hint" id="targetHint"></div>
+      </fieldset>
+      <button id="more" hidden>Buscar audio en otra carpeta…</button>
+      <div id="notes"></div>
+    </aside>
+  </main>
+  <footer id="footer" hidden>
+    <div id="progress"><div id="progressText" role="status"></div><div id="bar"><i></i></div></div>
+    <button id="cancel" hidden>Cancelar</button>
+    <button id="import" class="primary">Importar</button>
+  </footer>
+  <script src="vendor/luna.global.js"></script>
+  <script src="ptx.js"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

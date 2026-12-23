@@ -1,0 +1,27 @@
+{
+    "package_name": "Pro Tools Importer",
+    "id": "com.juantunix.pro-tools-importer",
+    "title": "Pro Tools Importer",
+    "version": "1.0.0",
+    "description": "Open Pro Tools sessions (.ptx) in LUNA, no Pro Tools needed: tracks, clips in place, fades, mix, buses and sends, with or without plug-ins. Interface in Spanish. / Abre sesiones de Pro Tools en LUNA, con o sin plugins.",
+    "categories": [
+        "Import & Export"
+    ],
+    "sdk_version": "3.1.2",
+    "min_luna_version": "3.1.2",
+    "engines": [
+        "luna"
+    ],
+    "html": "index.html",
+    "target": "window",
+    "floating": true,
+    "show_with_session": false,
+    "unload_on_close": true,
+    "width": 860,
+    "height": 680,
+    "min_width": 560,
+    "min_height": 440,
+    "screenshot": "screenshot.png",
+    "manufacturer": "JUAN TUNIX",
+    "icon": "icon.png"
+}
